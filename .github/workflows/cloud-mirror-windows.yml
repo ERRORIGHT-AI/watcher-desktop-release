@@ -1,0 +1,28 @@
+name: Cloud mirror Windows release asset
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without v prefix
+        required: true
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mirror from TOS and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          tag="v${VERSION}"
+          name="Watcher.Desktop_${VERSION}_x64-setup.exe"
+          base="https://erroright.tos-cn-guangzhou.volces.com/WatcherRobot/windows-exe-ota/releases/${tag}"
+          curl --fail --location --retry 5 --output "$name" "$base/$name"
+          curl --fail --location --retry 5 --output "$name.sig" "$base/$name.sig"
+          sha256sum "$name" > "$name.sha256"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --title "$tag" --notes "Watcher Desktop ${VERSION}"
+          gh release upload "$tag" "$name" "$name.sig" "$name.sha256" --clobber
+          gh release edit "$tag" --title "$tag" --notes "Watcher Desktop ${VERSION}" --draft=false --latest
