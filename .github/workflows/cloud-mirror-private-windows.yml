@@ -1,0 +1,28 @@
+name: Cloud mirror Windows release to private repo
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without v prefix
+        required: true
+permissions:
+  contents: read
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mirror verified Windows assets from TOS
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_MIRROR_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          TARGET_REPO: orulink-ai/WatcheRobot_client
+        run: |
+          set -euo pipefail
+          tag="v${VERSION}"
+          name="Watcher.Desktop_${VERSION}_x64-setup.exe"
+          base="https://erroright.tos-cn-guangzhou.volces.com/WatcherRobot/windows-exe-ota/releases/${tag}"
+          curl --fail --location --retry 5 --output "$name" "$base/$name"
+          curl --fail --location --retry 5 --output "$name.sig" "$base/$name.sig"
+          gh release view "$tag" --repo "$TARGET_REPO" >/dev/null 2>&1 || gh release create "$tag" --repo "$TARGET_REPO" --draft --title "$tag" --notes "Watcher Desktop ${VERSION}"
+          gh release upload "$tag" "$name" "$name.sig" --repo "$TARGET_REPO" --clobber
+          gh release edit "$tag" --repo "$TARGET_REPO" --title "$tag" --notes "Watcher Desktop ${VERSION}" --draft=false --latest=false
