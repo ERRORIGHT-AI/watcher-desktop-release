@@ -22,7 +22,6 @@ jobs:
           base="https://erroright.tos-cn-guangzhou.volces.com/WatcherRobot/windows-exe-ota/releases/${tag}"
           curl --fail --location --retry 5 --output "$name" "$base/$name"
           curl --fail --location --retry 5 --output "$name.sig" "$base/$name.sig"
-          sha256sum "$name" > "$name.sha256"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --draft --title "$tag" --notes "Watcher Desktop ${VERSION}"
-          gh release upload "$tag" "$name" "$name.sig" "$name.sha256" --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$tag" "$name" "$name.sig" --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "$tag" --notes "Watcher Desktop ${VERSION}" --draft=false --latest
