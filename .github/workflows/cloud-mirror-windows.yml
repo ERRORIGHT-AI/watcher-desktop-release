@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Mirror from TOS and publish release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_PUBLISH_TOKEN }}
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
